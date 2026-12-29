@@ -1,0 +1,1671 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة اشتراكات الكهرباء والمياه | النسخة الملكية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#070709',
+                            900: '#0d0d11',
+                            850: '#131318',
+                            800: '#18181f',
+                            700: '#23232d',
+                        },
+                        gold: {
+                            100: '#fdf6dc',
+                            200: '#f8e6a8',
+                            300: '#f0cf6c',
+                            400: '#e5b842',
+                            500: '#d4af37',
+                            600: '#b89124',
+                            700: '#8f6e18',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #070709;
+            color: #f8f5ec;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(212, 175, 55, 0.06) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+        /* Luxury Glass & Gold Borders */
+        .luxury-card {
+            background: rgba(20, 20, 26, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+        .luxury-card:hover {
+            border-color: rgba(212, 175, 55, 0.42);
+        }
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #f8e6a8 0%, #d4af37 50%, #b89124 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #e5b842 0%, #d4af37 50%, #b89124 100%);
+            color: #070709;
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+            transition: all 0.25s ease;
+        }
+        .gold-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 6px 22px rgba(212, 175, 55, 0.38);
+            transform: translateY(-1px);
+        }
+        .luxury-input {
+            background-color: #101015;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            color: #f8f5ec;
+            transition: all 0.2s ease;
+        }
+        .luxury-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0d11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3d3520;
+            border-radius: 9999px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+        /* Bar chart animation */
+        .bar-fill {
+            transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* Print Styles for Receipt */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #receipt-modal-content, #receipt-modal-content * {
+                visibility: visible;
+            }
+            #receipt-modal-content {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 24px;
+                box-shadow: none !important;
+                border: 2px solid #b89124 !important;
+                background: #0d0d11 !important;
+                color: #f8f5ec !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500/30 selection:text-gold-200">
+
+    <!-- App Container -->
+    <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Mobile Header -->
+        <header class="lg:hidden bg-obsidian-900/95 backdrop-blur-md border-b border-gold-500/25 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <div id="mobile-logo-container" class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 text-obsidian-950 flex items-center justify-center font-bold overflow-hidden border border-gold-300/40">
+                    <i data-lucide="crown" class="w-5 h-5"></i>
+                </div>
+                <span id="mobile-company-name" class="font-bold gold-text-gradient text-base truncate max-w-[200px]">شركة النور والماء</span>
+            </div>
+            <button onclick="toggleSidebar()" class="p-2 rounded-xl bg-obsidian-800 border border-gold-500/30 text-gold-300 hover:bg-obsidian-700">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Overlay (Mobile) -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/75 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 right-0 h-screen w-72 bg-obsidian-900/95 border-l border-gold-500/20 flex flex-col z-50 transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+            <!-- Brand -->
+            <div class="p-5 border-b border-gold-500/15 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="sidebar-logo-container" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-500 to-gold-700 text-obsidian-950 flex items-center justify-center shadow-lg shadow-gold-500/15 overflow-hidden shrink-0 border border-gold-200/40">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h1 id="sidebar-company-name" class="font-extrabold text-sm leading-tight truncate gold-text-gradient">شركة النور والماء</h1>
+                        <p class="text-[11px] text-stone-400 mt-0.5">الإدارة الملكية للاشتراكات</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-stone-400 hover:text-gold-300 hover:bg-obsidian-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-stone-300 hover:bg-obsidian-800 hover:text-gold-300 border border-transparent">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>لوحة التحكم</span>
+                </button>
+                <button onclick="switchTab('subscribers')" data-tab="subscribers" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-stone-300 hover:bg-obsidian-800 hover:text-gold-300 border border-transparent">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>المشتركين وملفاتهم</span>
+                </button>
+                <button onclick="switchTab('readings')" data-tab="readings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-stone-300 hover:bg-obsidian-800 hover:text-gold-300 border border-transparent">
+                    <i data-lucide="gauge" class="w-5 h-5"></i>
+                    <span>القراءات وإقفال الدورة</span>
+                </button>
+                <button onclick="switchTab('invoices')" data-tab="invoices" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-stone-300 hover:bg-obsidian-800 hover:text-gold-300 border border-transparent">
+                    <i data-lucide="receipt" class="w-5 h-5"></i>
+                    <span>الفواتير والإيصالات</span>
+                </button>
+                <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-stone-300 hover:bg-obsidian-800 hover:text-gold-300 border border-transparent">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>إعدادات الشركة والتسعير</span>
+                </button>
+            </nav>
+
+            <!-- Footer Info -->
+            <div class="p-4 border-t border-gold-500/15">
+                <div class="bg-obsidian-850 rounded-xl p-3.5 text-xs text-stone-300 space-y-2 border border-gold-500/15">
+                    <div class="flex items-center justify-between">
+                        <span class="text-stone-400">حالة الحفظ:</span>
+                        <span class="text-emerald-400 flex items-center gap-1.5 font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+                            محلي تلقائي
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-stone-400">تاريخ اليوم:</span>
+                        <span id="sidebar-date" class="font-bold text-gold-300"></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            
+            <!-- TAB: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black gold-text-gradient">لوحة التحكم</h2>
+                        <p class="text-sm text-stone-400 mt-1">نظرة شاملة وفورية على المشتركين، الإيرادات، ومواعيد الاستحقاق</p>
+                    </div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <button onclick="openSubscriberModal()" class="gold-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            إضافة مشترك
+                        </button>
+                        <button onclick="switchTab('readings')" class="flex items-center gap-2 bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-gold-200 px-5 py-2.5 rounded-xl text-sm font-bold transition-all">
+                            <i data-lucide="gauge" class="w-4 h-4"></i>
+                            تسجيل قراءة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="luxury-card rounded-2xl p-5 flex items-center justify-between relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-gold-300 to-gold-700"></div>
+                        <div>
+                            <p class="text-xs font-semibold text-stone-400">إجمالي المشتركين</p>
+                            <h3 id="stat-total-subs" class="text-3xl font-black text-stone-100 mt-1">0</h3>
+                            <p class="text-[11px] text-gold-400/80 mt-1">مشترك نشط في النظام</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-gold-500/10 border border-gold-500/30 text-gold-400 flex items-center justify-center">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 flex items-center justify-between relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-emerald-400 to-emerald-700"></div>
+                        <div>
+                            <p class="text-xs font-semibold text-stone-400">الإيرادات المحصلة</p>
+                            <h3 id="stat-total-collected" class="text-2xl font-black text-emerald-400 mt-1">0</h3>
+                            <p class="text-[11px] text-stone-400 mt-1">إجمالي الفواتير المدفوعة</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 flex items-center justify-between relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-amber-300 to-amber-600"></div>
+                        <div>
+                            <p class="text-xs font-semibold text-stone-400">المبالغ المستحقة</p>
+                            <h3 id="stat-total-unpaid" class="text-2xl font-black text-gold-300 mt-1">0</h3>
+                            <p class="text-[11px] text-stone-400 mt-1">فواتير بانتظار التحصيل</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="luxury-card rounded-2xl p-5 flex items-center justify-between relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-rose-400 to-rose-700"></div>
+                        <div>
+                            <p class="text-xs font-semibold text-stone-400">متأخرين عن الدفع</p>
+                            <h3 id="stat-total-overdue" class="text-3xl font-black text-rose-400 mt-1">0</h3>
+                            <p class="text-[11px] text-stone-400 mt-1">تجاوزوا موعد الاستحقاق</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Due Soon & Overdue Alerts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 luxury-card rounded-2xl overflow-hidden">
+                        <div class="p-5 border-b border-gold-500/15 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-gold-400"></i>
+                                <h3 class="font-bold text-stone-100">المشتركين المستحقين / المتأخرين عن الدفع</h3>
+                            </div>
+                            <button onclick="switchTab('invoices')" class="text-xs font-bold text-gold-400 hover:text-gold-300 hover:underline">عرض كل الفواتير</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-obsidian-950/60 text-gold-300/80 text-xs font-bold border-b border-gold-500/10">
+                                    <tr>
+                                        <th class="px-5 py-3.5">المشترك</th>
+                                        <th class="px-5 py-3.5">تاريخ الاستحقاق</th>
+                                        <th class="px-5 py-3.5">المبلغ المستحق</th>
+                                        <th class="px-5 py-3.5">الحالة</th>
+                                        <th class="px-5 py-3.5">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-due-list" class="divide-y divide-gold-500/10">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Current Pricing Summary -->
+                    <div class="luxury-card rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-stone-100 flex items-center gap-2">
+                                    <i data-lucide="tag" class="w-5 h-5 text-gold-400"></i>
+                                    التسعيرة المعتمدة حالياً
+                                </h3>
+                                <button onclick="switchTab('settings')" class="text-xs font-bold text-gold-400 hover:underline">تعديل</button>
+                            </div>
+                            <div id="dashboard-pricing-list" class="space-y-3">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-gold-500/15 bg-gold-500/10 border rounded-xl p-3.5 text-xs text-gold-200/90 leading-relaxed">
+                            <strong class="text-gold-300">نظام الإقفال النهائي:</strong> عند تثبيت وإقفال أي قراءة عداد، تُقفل الفاتورة نهائياً وتصبح القراءة الجديدة هي القراءة المرجعية للشهر القادم تلقائياً.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: SUBSCRIBERS -->
+            <section id="tab-subscribers" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black gold-text-gradient">المشتركين وملفاتهم</h2>
+                        <p class="text-sm text-stone-400 mt-1">اضغط على اسم أي زبون أو زر "الملف الكامل" لعرض كافة عداداته وسجل استهلاكه شهر بشهر</p>
+                    </div>
+                    <button onclick="openSubscriberModal()" class="gold-btn flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        إضافة مشترك جديد
+                    </button>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="luxury-card p-4 rounded-2xl flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-gold-400/70 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="sub-search" oninput="renderSubscribers()" placeholder="ابحث بالاسم، رقم الهاتف، أو العنوان..." class="luxury-input w-full pr-10 pl-4 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <select id="sub-filter-type" onchange="renderSubscribers()" class="luxury-input px-4 py-2.5 rounded-xl text-sm">
+                        <option value="all">جميع الاشتراكات</option>
+                        <option value="elec_meter">كهرباء - عداد كيلووات</option>
+                        <option value="elec_amp">كهرباء - أمبير ثابت</option>
+                        <option value="water_meter">مياه - عداد</option>
+                        <option value="water_fixed">مياه - اشتراك ثابت</option>
+                    </select>
+                </div>
+
+                <!-- Subscribers Table -->
+                <div class="luxury-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-obsidian-950/60 text-gold-300/80 text-xs font-bold border-b border-gold-500/15">
+                                <tr>
+                                    <th class="px-5 py-4">المشترك</th>
+                                    <th class="px-5 py-4">الاشتراكات المفعلة</th>
+                                    <th class="px-5 py-4">آخر قراءة مثبتة</th>
+                                    <th class="px-5 py-4">يوم الاستحقاق</th>
+                                    <th class="px-5 py-4">الحالة المالية</th>
+                                    <th class="px-5 py-4 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subscribers-table-body" class="divide-y divide-gold-500/10">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: READINGS & LOCKING -->
+            <section id="tab-readings" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black gold-text-gradient">تسجيل القراءات وإقفال الدورة</h2>
+                        <p class="text-sm text-stone-400 mt-1">أدخل قراءة العداد الجديدة أو أصدر فاتورة الاشتراكات الثابتة وقم بتثبيتها وإقفالها نهائياً</p>
+                    </div>
+                    <div class="luxury-card flex items-center gap-3 px-4 py-2.5 rounded-xl">
+                        <label class="text-xs font-bold text-gold-300">الدورة (الشهر):</label>
+                        <input type="month" id="reading-cycle-month" onchange="renderReadings()" class="bg-transparent text-sm font-bold text-stone-100 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Readings Cards Container -->
+                <div id="readings-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- TAB: INVOICES & RECEIPTS -->
+            <section id="tab-invoices" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black gold-text-gradient">الفواتير وإيصالات الدفع</h2>
+                        <p class="text-sm text-stone-400 mt-1">إدارة الفواتير المثبتة، تسجيل الدفعات، وإصدار وطباعة إيصالات الدفع الفاخرة</p>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="setInvoiceFilter('all')" data-inv-filter="all" class="inv-filter-btn px-5 py-2 rounded-xl text-sm font-bold transition-all gold-btn">الكل</button>
+                    <button onclick="setInvoiceFilter('paid')" data-inv-filter="paid" class="inv-filter-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-obsidian-800 text-stone-300 border border-gold-500/25 hover:border-gold-400">مدفوعة</button>
+                    <button onclick="setInvoiceFilter('unpaid')" data-inv-filter="unpaid" class="inv-filter-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-obsidian-800 text-stone-300 border border-gold-500/25 hover:border-gold-400">غير مدفوعة</button>
+                    <button onclick="setInvoiceFilter('overdue')" data-inv-filter="overdue" class="inv-filter-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-obsidian-800 text-stone-300 border border-gold-500/25 hover:border-gold-400">متأخرة</button>
+                </div>
+
+                <!-- Invoices Table -->
+                <div class="luxury-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-right">
+                            <thead class="bg-obsidian-950/60 text-gold-300/80 text-xs font-bold border-b border-gold-500/15">
+                                <tr>
+                                    <th class="px-5 py-4">رقم الفاتورة</th>
+                                    <th class="px-5 py-4">المشترك</th>
+                                    <th class="px-5 py-4">الشهر</th>
+                                    <th class="px-5 py-4">التفاصيل</th>
+                                    <th class="px-5 py-4">المبلغ الإجمالي</th>
+                                    <th class="px-5 py-4">الحالة</th>
+                                    <th class="px-5 py-4 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body" class="divide-y divide-gold-500/10">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: SETTINGS -->
+            <section id="tab-settings" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-black gold-text-gradient">إعدادات الشركة والتسعير</h2>
+                    <p class="text-sm text-stone-400 mt-1">تخصيص بيانات الشركة، الشعار، أسعار الخدمات، والنسخ الاحتياطي</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Company Info -->
+                    <div class="luxury-card rounded-2xl p-6 space-y-4">
+                        <h3 class="font-bold text-stone-100 flex items-center gap-2 pb-3 border-b border-gold-500/15">
+                            <i data-lucide="building-2" class="w-5 h-5 text-gold-400"></i>
+                            بيانات الشركة (تظهر في الإيصالات)
+                        </h3>
+
+                        <!-- Logo Upload -->
+                        <div class="flex items-center gap-4">
+                            <div id="settings-logo-preview" class="w-20 h-20 rounded-2xl bg-obsidian-950 border-2 border-dashed border-gold-500/40 flex items-center justify-center overflow-hidden shrink-0">
+                                <i data-lucide="image" class="w-8 h-8 text-gold-500/50"></i>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="inline-flex items-center gap-2 bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/35 text-gold-200 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    رفع شعار الشركة (Logo)
+                                    <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                                <button onclick="removeLogo()" class="block text-xs text-rose-400 hover:underline">إزالة الشعار</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">اسم الشركة</label>
+                            <input type="text" id="set-company-name" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">العنوان</label>
+                            <input type="text" id="set-company-address" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">رقم الهاتف</label>
+                                <input type="text" id="set-company-phone" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">العملة الافتراضية</label>
+                                <input type="text" id="set-currency" placeholder="مثال: ل.س أو $" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="luxury-card rounded-2xl p-6 space-y-4">
+                        <h3 class="font-bold text-stone-100 flex items-center gap-2 pb-3 border-b border-gold-500/15">
+                            <i data-lucide="coins" class="w-5 h-5 text-gold-400"></i>
+                            تسعير الخدمات
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">سعر الكيلووات (كهرباء عداد)</label>
+                                <input type="number" step="0.01" id="set-price-kwh" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">سعر الأمبير الشهري الثابت</label>
+                                <input type="number" step="0.01" id="set-price-amp" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">سعر اللتر / م³ (مياه عداد)</label>
+                                <input type="number" step="0.01" id="set-price-water-unit" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gold-300/90 mb-1.5">اشتراك المياه الثابت الشهري</label>
+                                <input type="number" step="0.01" id="set-price-water-fixed" class="luxury-input w-full px-4 py-2.5 rounded-xl text-sm">
+                            </div>
+                        </div>
+
+                        <div class="pt-4">
+                            <button onclick="saveSettings()" class="gold-btn w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                حفظ جميع الإعدادات والتسعير
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore -->
+                <div class="luxury-card rounded-2xl p-6">
+                    <h3 class="font-bold text-stone-100 flex items-center gap-2 pb-3 border-b border-gold-500/15 mb-4">
+                        <i data-lucide="database" class="w-5 h-5 text-gold-400"></i>
+                        النسخ الاحتياطي واستعادة البيانات (JSON)
+                    </h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="exportData()" class="flex items-center gap-2 bg-obsidian-800 hover:bg-obsidian-700 border border-gold-500/40 text-gold-200 px-5 py-2.5 rounded-xl text-sm font-bold transition-all">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            تصدير نسخة احتياطية JSON
+                        </button>
+                        <label class="flex items-center gap-2 bg-obsidian-950 hover:bg-obsidian-800 text-stone-200 border border-gold-500/25 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer transition-all">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            استيراد نسخة احتياطية
+                            <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: FULL CUSTOMER PROFILE & METER HISTORY -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 md:p-6">
+        <div class="bg-obsidian-900 border border-gold-500/35 rounded-3xl shadow-2xl shadow-black/80 w-full max-w-5xl max-h-[92vh] overflow-y-auto flex flex-col">
+            <!-- Sticky Header -->
+            <div class="p-5 md:p-6 border-b border-gold-500/20 flex items-center justify-between sticky top-0 bg-obsidian-900/95 backdrop-blur-md z-20 rounded-t-3xl">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-300 to-gold-600 text-obsidian-950 flex items-center justify-center font-black text-xl shadow-lg shadow-gold-500/20">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 id="prof-name" class="text-xl md:text-2xl font-black gold-text-gradient">اسم المشترك</h3>
+                        <p id="prof-meta" class="text-xs text-stone-400 mt-0.5"></p>
+                    </div>
+                </div>
+                <button onclick="closeProfileModal()" class="p-2 rounded-xl bg-obsidian-800 border border-gold-500/25 text-stone-300 hover:text-gold-300 hover:bg-obsidian-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 md:p-6 space-y-6">
+                <!-- Financial Summary KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-obsidian-950/70 border border-gold-500/20 rounded-2xl p-4">
+                        <p class="text-xs text-stone-400 font-semibold">إجمالي المبالغ المدفوعة</p>
+                        <h4 id="prof-total-paid" class="text-xl font-black text-emerald-400 mt-1">0</h4>
+                    </div>
+                    <div class="bg-obsidian-950/70 border border-gold-500/20 rounded-2xl p-4">
+                        <p class="text-xs text-stone-400 font-semibold">إجمالي الذمم المتبقية</p>
+                        <h4 id="prof-total-unpaid" class="text-xl font-black text-rose-400 mt-1">0</h4>
+                    </div>
+                    <div class="bg-obsidian-950/70 border border-gold-500/20 rounded-2xl p-4">
+                        <p class="text-xs text-stone-400 font-semibold">حالة الاشتراك / يوم الاستحقاق</p>
+                        <h4 id="prof-due-status" class="text-base font-bold text-gold-300 mt-1.5"></h4>
+                    </div>
+                </div>
+
+                <!-- Active Meters Cards -->
+                <div>
+                    <h4 class="text-sm font-bold text-gold-300 mb-3 flex items-center gap-2">
+                        <i data-lucide="gauge" class="w-4 h-4"></i>
+                        جميع عدادات واشتراكات الزبون الحالية
+                    </h4>
+                    <div id="prof-meters-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Consumption Comparison Bar Charts -->
+                <div id="prof-charts-section" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Historical Table Month by Month -->
+                <div class="luxury-card rounded-2xl overflow-hidden">
+                    <div class="p-4 border-b border-gold-500/15 flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-gold-300 flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                            السجل التاريخي للاستهلاك والفواتير (شهر بشهر)
+                        </h4>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-right">
+                            <thead class="bg-obsidian-950/80 text-gold-300/80 font-bold border-b border-gold-500/15">
+                                <tr>
+                                    <th class="px-4 py-3">الشهر</th>
+                                    <th class="px-4 py-3">الخدمة / العداد</th>
+                                    <th class="px-4 py-3">القراءة السابقة</th>
+                                    <th class="px-4 py-3">القراءة الجديدة</th>
+                                    <th class="px-4 py-3">الاستهلاك الفعلي</th>
+                                    <th class="px-4 py-3">المبلغ</th>
+                                    <th class="px-4 py-3">حالة الدفع</th>
+                                    <th class="px-4 py-3 text-center">إيصال</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prof-history-tbody" class="divide-y divide-gold-500/10">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT SUBSCRIBER -->
+    <div id="subscriber-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-500/35 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+            <div class="p-5 border-b border-gold-500/15 flex items-center justify-between sticky top-0 bg-obsidian-900 z-10">
+                <h3 id="sub-modal-title" class="font-bold text-lg gold-text-gradient">إضافة مشترك جديد</h3>
+                <button onclick="closeSubscriberModal()" class="p-1.5 rounded-lg text-stone-400 hover:bg-obsidian-800 hover:text-gold-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="subscriber-form" onsubmit="saveSubscriber(event)" class="p-5 space-y-4">
+                <input type="hidden" id="sub-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gold-300/90 mb-1">الاسم الكامل *</label>
+                        <input type="text" id="sub-name" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gold-300/90 mb-1">رقم الهاتف *</label>
+                        <input type="text" id="sub-phone" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gold-300/90 mb-1">العنوان / المنطقة</label>
+                        <input type="text" id="sub-address" class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gold-300/90 mb-1">يوم استحقاق الدفع الشهري (1-28) *</label>
+                        <input type="number" id="sub-due-day" min="1" max="28" value="5" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    </div>
+                </div>
+
+                <!-- Electricity Service -->
+                <div class="p-4 rounded-xl bg-amber-500/10 border border-gold-500/30 space-y-3">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold text-sm text-gold-300">
+                        <input type="checkbox" id="sub-elec-enabled" onchange="toggleSubServiceFields()" class="w-4 h-4 accent-gold-500">
+                        <i data-lucide="zap" class="w-4 h-4 text-gold-400"></i>
+                        تفعيل اشتراك الكهرباء
+                    </label>
+                    <div id="sub-elec-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-300 mb-1">نوع الاشتراك</label>
+                            <select id="sub-elec-type" onchange="toggleSubServiceFields()" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                                <option value="meter">عداد كيلووات</option>
+                                <option value="amp">أمبير ثابت شهري</option>
+                            </select>
+                        </div>
+                        <div id="sub-elec-meter-box">
+                            <label class="block text-xs font-semibold text-stone-300 mb-1">القراءة الحالية/الافتتاحية</label>
+                            <input type="number" id="sub-elec-reading" value="0" min="0" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                        </div>
+                        <div id="sub-elec-amp-box" class="hidden">
+                            <label class="block text-xs font-semibold text-stone-300 mb-1">عدد الأمبيرات</label>
+                            <input type="number" id="sub-elec-amps" value="2" min="1" step="0.5" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Water Service -->
+                <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-3">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold text-sm text-cyan-300">
+                        <input type="checkbox" id="sub-water-enabled" onchange="toggleSubServiceFields()" class="w-4 h-4 accent-cyan-400">
+                        <i data-lucide="droplets" class="w-4 h-4 text-cyan-400"></i>
+                        تفعيل اشتراك المياه
+                    </label>
+                    <div id="sub-water-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-300 mb-1">نوع الاشتراك</label>
+                            <select id="sub-water-type" onchange="toggleSubServiceFields()" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                                <option value="fixed">اشتراك ثابت شهري</option>
+                                <option value="meter">عداد باللتر / م³</option>
+                            </select>
+                        </div>
+                        <div id="sub-water-meter-box" class="hidden">
+                            <label class="block text-xs font-semibold text-stone-300 mb-1">القراءة الحالية/الافتتاحية</label>
+                            <input type="number" id="sub-water-reading" value="0" min="0" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-gold-500/15">
+                    <button type="button" onclick="closeSubscriberModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-stone-300 hover:bg-obsidian-800">إلغاء</button>
+                    <button type="submit" class="gold-btn px-6 py-2.5 rounded-xl text-sm">حفظ المشترك</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: LUXURY RECEIPT PREVIEW (PRINTABLE) -->
+    <div id="receipt-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-500/40 rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto">
+            <div id="receipt-modal-content" class="p-6 bg-obsidian-900 text-stone-100">
+                <!-- Receipt Header -->
+                <div class="flex items-start justify-between border-b-2 border-gold-500/60 pb-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="rec-logo" class="w-14 h-14 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 text-obsidian-950 flex items-center justify-center overflow-hidden border border-gold-300/50 shrink-0">
+                            <i data-lucide="zap" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h2 id="rec-company-name" class="text-lg font-black gold-text-gradient"></h2>
+                            <p id="rec-company-address" class="text-xs text-stone-400"></p>
+                            <p id="rec-company-phone" class="text-xs text-gold-300/90 font-semibold" dir="ltr"></p>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-gold-400 to-gold-600 text-obsidian-950 mb-1">إيصال مالي رسمي</span>
+                        <p id="rec-inv-number" class="text-xs font-bold text-stone-200"></p>
+                        <p id="rec-issue-date" class="text-[11px] text-stone-400"></p>
+                    </div>
+                </div>
+
+                <!-- Subscriber Info -->
+                <div class="bg-obsidian-950/80 rounded-xl p-3.5 mb-4 text-xs grid grid-cols-2 gap-2.5 border border-gold-500/20">
+                    <div><span class="text-stone-400">المشترك:</span> <strong id="rec-sub-name" class="text-stone-100"></strong></div>
+                    <div><span class="text-stone-400">الهاتف:</span> <strong id="rec-sub-phone" class="text-stone-100"></strong></div>
+                    <div><span class="text-stone-400">العنوان:</span> <strong id="rec-sub-address" class="text-stone-100"></strong></div>
+                    <div><span class="text-stone-400">الدورة:</span> <strong id="rec-month" class="text-gold-300"></strong></div>
+                    <div><span class="text-stone-400">الاستحقاق:</span> <strong id="rec-due-date" class="text-stone-100"></strong></div>
+                    <div><span class="text-stone-400">الحالة:</span> <span id="rec-status-badge"></span></div>
+                </div>
+
+                <!-- Details Table -->
+                <table class="w-full text-xs border-collapse mb-4">
+                    <thead>
+                        <tr class="bg-gold-500/20 text-gold-200 border-y border-gold-500/40">
+                            <th class="p-2.5 text-right">البيان / الخدمة</th>
+                            <th class="p-2.5 text-center">القراءة / الاستهلاك</th>
+                            <th class="p-2.5 text-center">السعر</th>
+                            <th class="p-2.5 text-left">الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rec-items-body" class="divide-y divide-gold-500/15 border-b border-gold-500/30">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+
+                <!-- Total -->
+                <div class="flex items-center justify-between bg-gradient-to-l from-gold-500/20 to-obsidian-950 border border-gold-500/40 rounded-xl p-4 mb-4">
+                    <span class="font-bold text-gold-200 text-sm">المبلغ الإجمالي المطلوب:</span>
+                    <span id="rec-total" class="text-xl font-black gold-text-gradient"></span>
+                </div>
+
+                <div class="text-center text-[11px] text-stone-400 border-t border-dashed border-gold-500/30 pt-3">
+                    شكراً لثقتكم والتزامكم بمواعيد الدفع — تم إصدار هذا الإيصال إلكترونياً
+                </div>
+            </div>
+
+            <!-- Modal Buttons (No Print) -->
+            <div class="no-print p-4 bg-obsidian-950 border-t border-gold-500/20 flex items-center justify-between rounded-b-2xl">
+                <button onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-stone-300 hover:bg-obsidian-800">إغلاق</button>
+                <button onclick="window.print()" class="gold-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    طباعة الإيصال
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRM / ALERT MODAL -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-500/40 rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-400 mx-auto flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h4 id="cm-title" class="font-bold text-gold-200 text-base">تأكيد</h4>
+                <p id="cm-message" class="text-sm text-stone-300 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-2">
+                <button id="cm-cancel-btn" onclick="closeCustomModal()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-obsidian-800 hover:bg-obsidian-700 text-stone-200 border border-gold-500/20">إلغاء</button>
+                <button id="cm-confirm-btn" class="flex-1 px-4 py-2.5 rounded-xl text-sm gold-btn">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 left-5 z-[80] hidden bg-obsidian-900 border border-gold-500/50 text-gold-100 px-5 py-3 rounded-xl shadow-2xl text-sm font-bold flex items-center gap-2.5">
+        <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA STORE & REALISTIC MULTI-MONTH SEED
+        // ==========================================
+        const STORAGE_KEY = 'utility_subs_royal_v2';
+
+        const defaultState = {
+            settings: {
+                companyName: 'شركة النور والماء الملكية',
+                address: 'صحنايا - الشارع العام',
+                phone: '0933 123 456',
+                currency: 'ل.س',
+                logo: '',
+                priceKwh: 1500,
+                priceAmp: 25000,
+                priceWaterUnit: 250,
+                priceWaterFixed: 15000
+            },
+            subscribers: [
+                {
+                    id: 'sub-1',
+                    name: 'أحمد محمد العلي',
+                    phone: '0944 111 222',
+                    address: 'حي السكة - بناء 4',
+                    dueDay: 5,
+                    elecEnabled: true,
+                    elecType: 'meter',
+                    elecReading: 5000,
+                    elecAmps: 0,
+                    waterEnabled: true,
+                    waterType: 'meter',
+                    waterReading: 195,
+                    createdAt: '2026-08-01'
+                },
+                {
+                    id: 'sub-2',
+                    name: 'خالد يوسف حسن',
+                    phone: '0955 333 444',
+                    address: 'الحي الغربي - شارع المدارس',
+                    dueDay: 10,
+                    elecEnabled: true,
+                    elecType: 'amp',
+                    elecReading: 0,
+                    elecAmps: 4,
+                    waterEnabled: true,
+                    waterType: 'meter',
+                    waterReading: 145,
+                    createdAt: '2026-09-01'
+                },
+                {
+                    id: 'sub-3',
+                    name: 'سامر عبدالله النجار',
+                    phone: '0966 777 888',
+                    address: 'الساحة العامة',
+                    dueDay: 20,
+                    elecEnabled: true,
+                    elecType: 'meter',
+                    elecReading: 3200,
+                    elecAmps: 0,
+                    waterEnabled: true,
+                    waterType: 'fixed',
+                    waterReading: 0,
+                    createdAt: '2026-09-15'
+                }
+            ],
+            invoices: [
+                // Sub 1 - 3 months history for rich chart & profile
+                {
+                    id: 'INV-1001',
+                    subId: 'sub-1',
+                    month: '2026-09',
+                    issueDate: '2026-09-30',
+                    dueDate: '2026-10-05',
+                    paid: true,
+                    paidDate: '2026-10-02',
+                    locked: true,
+                    items: [
+                        { type: 'elec_meter', label: 'كهرباء (عداد كيلووات)', prev: 0, curr: 1400, consumption: 1400, unit: 'كيلو', detail: 'من 0 إلى 1400 (1400 كيلو)', unitPrice: 1500, total: 2100000 },
+                        { type: 'water_meter', label: 'مياه (عداد)', prev: 100, curr: 125, consumption: 25, unit: 'م³', detail: 'من 100 إلى 125 (25 م³)', unitPrice: 250, total: 6250 }
+                    ],
+                    totalAmount: 2106250
+                },
+                {
+                    id: 'INV-1002',
+                    subId: 'sub-1',
+                    month: '2026-10',
+                    issueDate: '2026-10-31',
+                    dueDate: '2026-11-05',
+                    paid: true,
+                    paidDate: '2026-11-04',
+                    locked: true,
+                    items: [
+                        { type: 'elec_meter', label: 'كهرباء (عداد كيلووات)', prev: 1400, curr: 2000, consumption: 600, unit: 'كيلو', detail: 'من 1400 إلى 2000 (600 كيلو)', unitPrice: 1500, total: 900000 },
+                        { type: 'water_meter', label: 'مياه (عداد)', prev: 125, curr: 160, consumption: 35, unit: 'م³', detail: 'من 125 إلى 160 (35 م³)', unitPrice: 250, total: 8750 }
+                    ],
+                    totalAmount: 908750
+                },
+                {
+                    id: 'INV-1003',
+                    subId: 'sub-1',
+                    month: '2026-11',
+                    issueDate: '2026-11-30',
+                    dueDate: '2026-12-05',
+                    paid: false,
+                    paidDate: null,
+                    locked: true,
+                    items: [
+                        { type: 'elec_meter', label: 'كهرباء (عداد كيلووات)', prev: 2000, curr: 5000, consumption: 3000, unit: 'كيلو', detail: 'من 2000 إلى 5000 (3000 كيلو)', unitPrice: 1500, total: 4500000 },
+                        { type: 'water_meter', label: 'مياه (عداد)', prev: 160, curr: 195, consumption: 35, unit: 'م³', detail: 'من 160 إلى 195 (35 م³)', unitPrice: 250, total: 8750 }
+                    ],
+                    totalAmount: 4508750
+                },
+                // Sub 2 - 2 months history
+                {
+                    id: 'INV-1004',
+                    subId: 'sub-2',
+                    month: '2026-10',
+                    issueDate: '2026-10-31',
+                    dueDate: '2026-11-10',
+                    paid: true,
+                    paidDate: '2026-11-08',
+                    locked: true,
+                    items: [
+                        { type: 'elec_amp', label: 'كهرباء (أمبير ثابت)', prev: '-', curr: '-', consumption: 4, unit: 'أمبير', detail: '4 أمبير', unitPrice: 25000, total: 100000 },
+                        { type: 'water_meter', label: 'مياه (عداد)', prev: 100, curr: 120, consumption: 20, unit: 'م³', detail: 'من 100 إلى 120 (20 م³)', unitPrice: 250, total: 5000 }
+                    ],
+                    totalAmount: 105000
+                },
+                {
+                    id: 'INV-1005',
+                    subId: 'sub-2',
+                    month: '2026-11',
+                    issueDate: '2026-11-30',
+                    dueDate: '2026-12-10',
+                    paid: false,
+                    paidDate: null,
+                    locked: true,
+                    items: [
+                        { type: 'elec_amp', label: 'كهرباء (أمبير ثابت)', prev: '-', curr: '-', consumption: 4, unit: 'أمبير', detail: '4 أمبير', unitPrice: 25000, total: 100000 },
+                        { type: 'water_meter', label: 'مياه (عداد)', prev: 120, curr: 145, consumption: 25, unit: 'م³', detail: 'من 120 إلى 145 (25 م³)', unitPrice: 250, total: 6250 }
+                    ],
+                    totalAmount: 106250
+                }
+            ]
+        };
+
+        let state = loadState();
+        let currentInvoiceFilter = 'all';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error('Failed to load state', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function formatMoney(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' ' + state.settings.currency;
+        }
+
+        function getCurrentMonth() {
+            return new Date().toISOString().slice(0, 7);
+        }
+
+        function isOverdue(inv) {
+            if (inv.paid) return false;
+            const today = new Date().toISOString().slice(0, 10);
+            return inv.dueDate < today;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('cm-title').textContent = title;
+            document.getElementById('cm-message').textContent = message;
+            document.getElementById('cm-confirm-btn').onclick = () => {
+                closeCustomModal();
+                onConfirm();
+            };
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // NAVIGATION & BRANDING
+        // ==========================================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-gradient-to-l from-gold-500/20 to-obsidian-800 text-gold-300 border border-gold-500/40 shadow-sm';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-stone-300 hover:bg-obsidian-800 hover:text-gold-300 border border-transparent';
+                }
+            });
+
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+
+            if (tabId === 'dashboard') renderDashboard();
+            if (tabId === 'subscribers') renderSubscribers();
+            if (tabId === 'readings') renderReadings();
+            if (tabId === 'invoices') renderInvoices();
+            if (tabId === 'settings') renderSettingsForm();
+            lucide.createIcons();
+        }
+
+        function updateBranding() {
+            const { companyName, logo } = state.settings;
+            document.getElementById('sidebar-company-name').textContent = companyName;
+            document.getElementById('mobile-company-name').textContent = companyName;
+
+            const sbLogo = document.getElementById('sidebar-logo-container');
+            const mbLogo = document.getElementById('mobile-logo-container');
+            if (logo) {
+                sbLogo.innerHTML = `<img src="${logo}" class="w-full h-full object-cover">`;
+                mbLogo.innerHTML = `<img src="${logo}" class="w-full h-full object-cover">`;
+            } else {
+                sbLogo.innerHTML = `<i data-lucide="zap" class="w-6 h-6"></i>`;
+                mbLogo.innerHTML = `<i data-lucide="crown" class="w-5 h-5"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // DASHBOARD
+        // ==========================================
+        function renderDashboard() {
+            let collected = 0;
+            let unpaid = 0;
+            const overdueInvs = [];
+
+            state.invoices.forEach(inv => {
+                if (inv.paid) collected += inv.totalAmount;
+                else {
+                    unpaid += inv.totalAmount;
+                    if (isOverdue(inv)) overdueInvs.push(inv);
+                }
+            });
+
+            document.getElementById('stat-total-subs').textContent = state.subscribers.length;
+            document.getElementById('stat-total-collected').textContent = formatMoney(collected);
+            document.getElementById('stat-total-unpaid').textContent = formatMoney(unpaid);
+            document.getElementById('stat-total-overdue').textContent = overdueInvs.length;
+
+            const dueList = document.getElementById('dashboard-due-list');
+            const unpaidInvs = state.invoices.filter(i => !i.paid);
+            if (unpaidInvs.length === 0) {
+                dueList.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-stone-400">لا توجد فواتير مستحقة حالياً — جميع المشتركين ملتزمون بالدفع!</td></tr>`;
+            } else {
+                dueList.innerHTML = unpaidInvs.map(inv => {
+                    const sub = state.subscribers.find(s => s.id === inv.subId) || { name: 'مشترك محذوف' };
+                    const over = isOverdue(inv);
+                    return `
+                        <tr class="hover:bg-gold-500/5 transition-colors">
+                            <td class="px-5 py-3.5">
+                                <button onclick="openCustomerProfile('${inv.subId}')" class="font-bold text-stone-100 hover:text-gold-300 hover:underline text-right">${sub.name}</button>
+                            </td>
+                            <td class="px-5 py-3.5 text-stone-300">${inv.dueDate}</td>
+                            <td class="px-5 py-3.5 font-extrabold text-gold-300">${formatMoney(inv.totalAmount)}</td>
+                            <td class="px-5 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${over ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}">
+                                    ${over ? 'متأخر' : 'مستحق'}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <button onclick="markInvoicePaid('${inv.id}')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 hover:underline">تسجيل دفع</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const s = state.settings;
+            document.getElementById('dashboard-pricing-list').innerHTML = `
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian-950/70 border border-gold-500/15">
+                    <span class="text-xs font-semibold text-stone-300 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-gold-400"></i> الكيلووات (عداد)</span>
+                    <span class="font-bold text-gold-300 text-sm">${formatMoney(s.priceKwh)}</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian-950/70 border border-gold-500/15">
+                    <span class="text-xs font-semibold text-stone-300 flex items-center gap-2"><i data-lucide="plug" class="w-4 h-4 text-amber-400"></i> الأمبير الشهري</span>
+                    <span class="font-bold text-gold-300 text-sm">${formatMoney(s.priceAmp)}</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian-950/70 border border-gold-500/15">
+                    <span class="text-xs font-semibold text-stone-300 flex items-center gap-2"><i data-lucide="droplets" class="w-4 h-4 text-cyan-400"></i> وحدة المياه (عداد)</span>
+                    <span class="font-bold text-cyan-300 text-sm">${formatMoney(s.priceWaterUnit)}</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian-950/70 border border-gold-500/15">
+                    <span class="text-xs font-semibold text-stone-300 flex items-center gap-2"><i data-lucide="waves" class="w-4 h-4 text-sky-400"></i> مياه ثابت شهري</span>
+                    <span class="font-bold text-cyan-300 text-sm">${formatMoney(s.priceWaterFixed)}</span>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // SUBSCRIBERS & FULL CUSTOMER PROFILE
+        // ==========================================
+        function renderSubscribers() {
+            const q = document.getElementById('sub-search').value.trim().toLowerCase();
+            const filter = document.getElementById('sub-filter-type').value;
+            const tbody = document.getElementById('subscribers-table-body');
+
+            const filtered = state.subscribers.filter(sub => {
+                const matchText = sub.name.toLowerCase().includes(q) || sub.phone.includes(q) || (sub.address || '').toLowerCase().includes(q);
+                if (!matchText) return false;
+                if (filter === 'elec_meter') return sub.elecEnabled && sub.elecType === 'meter';
+                if (filter === 'elec_amp') return sub.elecEnabled && sub.elecType === 'amp';
+                if (filter === 'water_meter') return sub.waterEnabled && sub.waterType === 'meter';
+                if (filter === 'water_fixed') return sub.waterEnabled && sub.waterType === 'fixed';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-stone-400">لا يوجد مشتركين مطابقين للبحث</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(sub => {
+                const badges = [];
+                if (sub.elecEnabled) badges.push(sub.elecType === 'meter' ? `<span class="px-2.5 py-0.5 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-semibold">كهرباء عداد</span>` : `<span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">${sub.elecAmps} أمبير</span>`);
+                if (sub.waterEnabled) badges.push(sub.waterType === 'meter' ? `<span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">مياه عداد</span>` : `<span class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold">مياه ثابت</span>`);
+
+                const readingsInfo = [];
+                if (sub.elecEnabled && sub.elecType === 'meter') readingsInfo.push(`<span class="text-gold-300">⚡ ${sub.elecReading}</span>`);
+                if (sub.waterEnabled && sub.waterType === 'meter') readingsInfo.push(`<span class="text-cyan-300">💧 ${sub.waterReading}</span>`);
+
+                const hasUnpaid = state.invoices.some(i => i.subId === sub.id && !i.paid);
+
+                return `
+                    <tr class="hover:bg-gold-500/5 transition-colors">
+                        <td class="px-5 py-4">
+                            <button onclick="openCustomerProfile('${sub.id}')" class="font-bold text-stone-100 hover:text-gold-300 hover:underline text-right block">${sub.name}</button>
+                            <div class="text-xs text-stone-400 mt-0.5">${sub.phone} • ${sub.address || 'بدون عنوان'}</div>
+                        </td>
+                        <td class="px-5 py-4"><div class="flex flex-wrap gap-1.5">${badges.join('')}</div></td>
+                        <td class="px-5 py-4 font-bold">${readingsInfo.length ? readingsInfo.join(' <span class="text-stone-600 mx-1">|</span> ') : '-'}</td>
+                        <td class="px-5 py-4 text-stone-300">يوم ${sub.dueDay} شهرياً</td>
+                        <td class="px-5 py-4">
+                            ${hasUnpaid
+                                ? `<span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">عليه ذمم</span>`
+                                : `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">خالص</span>`
+                            }
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openCustomerProfile('${sub.id}')" class="px-3 py-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 text-xs font-bold flex items-center gap-1">
+                                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                                    الملف الكامل
+                                </button>
+                                <button onclick="editSubscriber('${sub.id}')" class="p-2 rounded-lg text-stone-300 hover:text-gold-300 hover:bg-obsidian-800" title="تعديل"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                                <button onclick="deleteSubscriber('${sub.id}')" class="p-2 rounded-lg text-rose-400 hover:bg-rose-500/10" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openCustomerProfile(subId) {
+            const sub = state.subscribers.find(s => s.id === subId);
+            if (!sub) return;
+
+            const subInvs = state.invoices
+                .filter(i => i.subId === subId)
+                .sort((a, b) => a.month.localeCompare(b.month));
+
+            let paidTotal = 0;
+            let unpaidTotal = 0;
+            subInvs.forEach(i => {
+                if (i.paid) paidTotal += i.totalAmount;
+                else unpaidTotal += i.totalAmount;
+            });
+
+            document.getElementById('prof-name').textContent = sub.name;
+            document.getElementById('prof-meta').textContent = `${sub.phone} • ${sub.address || 'بدون عنوان'} • مسجل منذ ${sub.createdAt || '-'}`;
+            document.getElementById('prof-total-paid').textContent = formatMoney(paidTotal);
+            document.getElementById('prof-total-unpaid').textContent = formatMoney(unpaidTotal);
+            document.getElementById('prof-due-status').textContent = `يوم ${sub.dueDay} من كل شهر — ${unpaidTotal > 0 ? 'توجد ذمم مستحقة' : 'خالص الذمة'}`;
+
+            // Active Meters Cards
+            const metersBox = document.getElementById('prof-meters-cards');
+            const mCards = [];
+            if (sub.elecEnabled) {
+                if (sub.elecType === 'meter') {
+                    mCards.push(`
+                        <div class="bg-gradient-to-br from-gold-500/15 to-obsidian-950 border border-gold-500/40 rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-gold-300 flex items-center gap-1.5"><i data-lucide="zap" class="w-4 h-4"></i> عداد الكهرباء (كيلووات)</span>
+                                <p class="text-[11px] text-stone-400 mt-1">القراءة الحالية المرجعية المثبتة</p>
+                            </div>
+                            <div class="text-2xl font-black text-gold-200">${Number(sub.elecReading).toLocaleString('en-US')}</div>
+                        </div>
+                    `);
+                } else {
+                    mCards.push(`
+                        <div class="bg-gradient-to-br from-amber-500/15 to-obsidian-950 border border-amber-500/40 rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5"><i data-lucide="plug" class="w-4 h-4"></i> اشتراك كهرباء (أمبير ثابت)</span>
+                                <p class="text-[11px] text-stone-400 mt-1">قيمة الاشتراك الشهري</p>
+                            </div>
+                            <div class="text-xl font-black text-amber-200">${sub.elecAmps} أمبير</div>
+                        </div>
+                    `);
+                }
+            }
+            if (sub.waterEnabled) {
+                if (sub.waterType === 'meter') {
+                    mCards.push(`
+                        <div class="bg-gradient-to-br from-cyan-500/15 to-obsidian-950 border border-cyan-500/40 rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-cyan-300 flex items-center gap-1.5"><i data-lucide="droplets" class="w-4 h-4"></i> عداد المياه (لتر / م³)</span>
+                                <p class="text-[11px] text-stone-400 mt-1">القراءة الحالية المرجعية المثبتة</p>
+                            </div>
+                            <div class="text-2xl font-black text-cyan-200">${Number(sub.waterReading).toLocaleString('en-US')}</div>
+                        </div>
+                    `);
+                } else {
+                    mCards.push(`
+                        <div class="bg-gradient-to-br from-sky-500/15 to-obsidian-950 border border-sky-500/40 rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5"><i data-lucide="waves" class="w-4 h-4"></i> اشتراك مياه ثابت</span>
+                                <p class="text-[11px] text-stone-400 mt-1">رسوم شهرية ثابتة</p>
+                            </div>
+                            <div class="text-lg font-black text-sky-200">${formatMoney(state.settings.priceWaterFixed)}</div>
+                        </div>
+                    `);
+                }
+            }
+            metersBox.innerHTML = mCards.join('') || `<p class="text-xs text-stone-400">لا توجد عدادات مفعلة</p>`;
+
+            // Extract Monthly Consumption Data for Bar Charts
+            const elecData = [];
+            const waterData = [];
+            const historyRows = [];
+
+            subInvs.forEach(inv => {
+                inv.items.forEach(item => {
+                    const isElec = item.label.includes('كهرباء');
+                    const isWater = item.label.includes('مياه');
+                    const prevVal = item.prev !== undefined ? item.prev : '-';
+                    const currVal = item.curr !== undefined ? item.curr : '-';
+                    const consVal = item.consumption !== undefined ? `${item.consumption} ${item.unit || ''}` : item.detail;
+
+                    if (isElec && item.label.includes('عداد') && typeof item.consumption === 'number') {
+                        elecData.push({ month: inv.month, value: item.consumption });
+                    }
+                    if (isWater && item.label.includes('عداد') && typeof item.consumption === 'number') {
+                        waterData.push({ month: inv.month, value: item.consumption });
+                    }
+
+                    historyRows.push({
+                        invId: inv.id,
+                        month: inv.month,
+                        label: item.label,
+                        prev: prevVal,
+                        curr: currVal,
+                        cons: consVal,
+                        total: item.total,
+                        paid: inv.paid
+                    });
+                });
+            });
+
+            // Build Bar Charts HTML
+            const chartsBox = document.getElementById('prof-charts-section');
+            const chartHtmls = [];
+
+            if (elecData.length > 0) {
+                const maxElec = Math.max(...elecData.map(d => d.value), 1);
+                chartHtmls.push(`
+                    <div class="bg-obsidian-950/70 border border-gold-500/20 rounded-2xl p-4">
+                        <h5 class="text-xs font-bold text-gold-300 mb-4 flex items-center gap-1.5">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            مقارنة استهلاك عداد الكهرباء (كيلووات) بين الأشهر
+                        </h5>
+                        <div class="h-44 flex items-end justify-around gap-3 pt-6 px-2 border-b border-gold-500/20">
+                            ${elecData.map(d => {
+                                const pct = Math.max(Math.round((d.value / maxElec) * 100), 8);
+                                return `
+                                    <div class="flex flex-col items-center flex-1 h-full justify-end group">
+                                        <span class="text-[11px] font-bold text-gold-200 mb-1">${d.value}</span>
+                                        <div class="w-full max-w-[46px] rounded-t-lg bg-gradient-to-t from-gold-700 via-gold-500 to-gold-300 bar-fill shadow-lg shadow-gold-500/20" style="height: ${pct}%"></div>
+                                        <span class="text-[10px] text-stone-400 mt-2 font-semibold">${d.month}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (waterData.length > 0) {
+                const maxWater = Math.max(...waterData.map(d => d.value), 1);
+                chartHtmls.push(`
+                    <div class="bg-obsidian-950/70 border border-cyan-500/20 rounded-2xl p-4">
+                        <h5 class="text-xs font-bold text-cyan-300 mb-4 flex items-center gap-1.5">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            مقارنة استهلاك عداد المياه (وحدة / م³) بين الأشهر
+                        </h5>
+                        <div class="h-44 flex items-end justify-around gap-3 pt-6 px-2 border-b border-cyan-500/20">
+                            ${waterData.map(d => {
+                                const pct = Math.max(Math.round((d.value / maxWater) * 100), 8);
+                                return `
+                                    <div class="flex flex-col items-center flex-1 h-full justify-end">
+                                        <span class="text-[11px] font-bold text-cyan-200 mb-1">${d.value}</span>
+                                        <div class="w-full max-w-[46px] rounded-t-lg bg-gradient-to-t from-cyan-800 via-cyan-500 to-cyan-300 bar-fill shadow-lg shadow-cyan-500/20" style="height: ${pct}%"></div>
+                                        <span class="text-[10px] text-stone-400 mt-2 font-semibold">${d.month}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+
+            chartsBox.innerHTML = chartHtmls.join('');
+            chartsBox.classList.toggle('hidden', chartHtmls.length === 0);
+
+            // Populate History Table (Newest first)
+            const tbody = document.getElementById('prof-history-tbody');
+            if (historyRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-stone-400">لا يوجد سجل استهلاك تاريخي لهذا المشترك بعد</td></tr>`;
+            } else {
+                tbody.innerHTML = historyRows.reverse().map(r => `
+                    <tr class="hover:bg-gold-500/5 transition-colors">
+                        <td class="px-4 py-3 font-bold text-gold-300">${r.month}</td>
+                        <td class="px-4 py-3 font-semibold text-stone-100">${r.label}</td>
+                        <td class="px-4 py-3 text-stone-300">${r.prev}</td>
+                        <td class="px-4 py-3 text-stone-300 font-bold">${r.curr}</td>
+                        <td class="px-4 py-3 font-bold text-stone-100">${r.cons}</td>
+                        <td class="px-4 py-3 font-extrabold text-gold-300">${formatMoney(r.total)}</td>
+                        <td class="px-4 py-3">
+                            ${r.paid
+                                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">مدفوعة</span>`
+                                : `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">غير مدفوعة</span>`
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="openReceipt('${r.invId}')" class="text-gold-400 hover:underline font-bold">عرض</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const m = document.getElementById('profile-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeProfileModal() {
+            const m = document.getElementById('profile-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openSubscriberModal(sub = null) {
+            document.getElementById('subscriber-form').reset();
+            document.getElementById('sub-id').value = sub ? sub.id : '';
+            document.getElementById('sub-modal-title').textContent = sub ? 'تعديل بيانات المشترك' : 'إضافة مشترك جديد';
+
+            if (sub) {
+                document.getElementById('sub-name').value = sub.name;
+                document.getElementById('sub-phone').value = sub.phone;
+                document.getElementById('sub-address').value = sub.address || '';
+                document.getElementById('sub-due-day').value = sub.dueDay;
+                document.getElementById('sub-elec-enabled').checked = sub.elecEnabled;
+                document.getElementById('sub-elec-type').value = sub.elecType;
+                document.getElementById('sub-elec-reading').value = sub.elecReading;
+                document.getElementById('sub-elec-amps').value = sub.elecAmps || 2;
+                document.getElementById('sub-water-enabled').checked = sub.waterEnabled;
+                document.getElementById('sub-water-type').value = sub.waterType;
+                document.getElementById('sub-water-reading').value = sub.waterReading;
+            } else {
+                document.getElementById('sub-elec-enabled').checked = true;
+                document.getElementById('sub-water-enabled').checked = false;
+            }
+            toggleSubServiceFields();
+            const m = document.getElementById('subscriber-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeSubscriberModal() {
+            const m = document.getElementById('subscriber-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function toggleSubServiceFields() {
+            const elecOn = document.getElementById('sub-elec-enabled').checked;
+            document.getElementById('sub-elec-fields').classList.toggle('hidden', !elecOn);
+            const elecType = document.getElementById('sub-elec-type').value;
+            document.getElementById('sub-elec-meter-box').classList.toggle('hidden', elecType !== 'meter');
+            document.getElementById('sub-elec-amp-box').classList.toggle('hidden', elecType !== 'amp');
+
+            const waterOn = document.getElementById('sub-water-enabled').checked;
+            document.getElementById('sub-water-fields').classList.toggle('hidden', !waterOn);
+            const waterType = document.getElementById('sub-water-type').value;
+            document.getElementById('sub-water-meter-box').classList.toggle('hidden', waterType !== 'meter');
+        }
+
+        function saveSubscriber(e) {
+            e.preventDefault();
+            const id = document.getElementById('sub-id').value;
+            const data = {
+                id: id || 'sub-' + Date.now(),
+                name: document.getElementById('sub-name').value.trim(),
+                phone: document.getElementById('sub-phone').value.trim(),
+                address: document.getElementById('sub-address').value.trim(),
+                dueDay: parseInt(document.getElementById('sub-due-day').value) || 5,
+                elecEnabled: document.getElementById('sub-elec-enabled').checked,
+                elecType: document.getElementById('sub-elec-type').value,
+                elecReading: Number(document.getElementById('sub-elec-reading').value) || 0,
+                elecAmps: Number(document.getElementById('sub-elec-amps').value) || 0,
+                waterEnabled: document.getElementById('sub-water-enabled').checked,
+                waterType: document.getElementById('sub-water-type').value,
+                waterReading: Number(document.getElementById('sub-water-reading').value) || 0,
+                createdAt: new Date().toISOString().slice(0, 10)
+            };
+
+            if (id) {
+                const idx = state.subscribers.findIndex(s => s.id === id);
+                if (idx > -1) state.subscribers[idx] = { ...state.subscribers[idx], ...data };
+                showToast('تم تحديث بيانات المشترك بنجاح');
+            } else {
+                state.subscribers.push(data);
+                showToast('تم إضافة المشترك الجديد بنجاح');
+            }
+
+            saveState();
+            closeSubscriberModal();
+            renderSubscribers();
+            renderDashboard();
+        }
+
+        function editSubscriber(id) {
+            const sub = state.subscribers.find(s => s.id === id);
+            if (sub) openSubscriberModal(sub);
+        }
+
+        function deleteSubscriber(id) {
+            showConfirm('حذف مشترك', 'هل أنت متأكد من حذف هذا المشترك؟ لن يتم حذف فواتيره التاريخية.', () => {
+                state.subscribers = state.subscribers.filter(s => s.id !== id);
+                saveState();
+                renderSubscribers();
+                renderDashboard();
+                showToast('تم حذف المشترك');
+            });
+        }
+
+        // ==========================================
+        // READINGS & LOCKING CYCLE
+        // ==========================================
+        function renderReadings() {
+            const monthInput = document.getElementById('reading-cycle-month');
+            if (!monthInput.value) monthInput.value = getCurrentMonth();
+            const month = monthInput.value;
+
+            const grid = document.getElementById('readings-grid');
+            if (state.subscribers.length === 0) {
+                grid.innerHTML = `<div class="col-span-full luxury-card rounded-2xl p-8 text-center text-stone-400">لا يوجد مشتركين مسجلين بعد</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.subscribers.map(sub => {
+                const existingInv = state.invoices.find(i => i.subId === sub.id && i.month === month);
+                const isLocked = existingInv && existingInv.locked;
+
+                if (isLocked) {
+                    return `
+                        <div class="bg-obsidian-950/60 rounded-2xl border border-gold-500/20 p-5 relative overflow-hidden">
+                            <div class="flex items-start justify-between mb-3">
+                                <div>
+                                    <button onclick="openCustomerProfile('${sub.id}')" class="font-bold text-stone-100 hover:text-gold-300 hover:underline">${sub.name}</button>
+                                    <p class="text-xs text-stone-400 mt-0.5">${sub.phone} • استحقاق يوم ${sub.dueDay}</p>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-bold">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                    مثبتة ومقفلة
+                                </span>
+                            </div>
+                            <div class="bg-obsidian-900 rounded-xl p-3.5 border border-gold-500/15 text-xs space-y-2 mb-3">
+                                ${existingInv.items.map(item => `
+                                    <div class="flex justify-between">
+                                        <span class="text-stone-300">${item.label} <span class="text-stone-500">(${item.detail})</span></span>
+                                        <span class="font-bold text-stone-100">${formatMoney(item.total)}</span>
+                                    </div>
+                                `).join('')}
+                                <div class="border-t border-gold-500/15 pt-2 flex justify-between font-bold text-sm text-gold-300">
+                                    <span>المجموع:</span>
+                                    <span>${formatMoney(existingInv.totalAmount)}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold ${existingInv.paid ? 'text-emerald-400' : 'text-amber-400'}">
+                                    ${existingInv.paid ? '✓ مدفوعة' : '⏳ بانتظار الدفع'}
+                                </span>
+                                <button onclick="openReceipt('${existingInv.id}')" class="text-xs font-bold text-gold-300 hover:underline flex items-center gap-1">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    عرض الإيصال
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let elecHtml = '';
+                if (sub.elecEnabled) {
+                    if (sub.elecType === 'meter') {
+                        elecHtml = `
+                            <div class="bg-gold-500/10 rounded-xl p-3.5 border border-gold-500/25 space-y-2">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-gold-300 flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5"></i> كهرباء (عداد)</span>
+                                    <span class="text-stone-300">السابقة المثبتة: <strong class="text-gold-200">${sub.elecReading}</strong></span>
+                                </div>
+                                <input type="number" id="read-elec-${sub.id}" min="${sub.elecReading}" placeholder="أدخل القراءة الجديدة" oninput="calcPreview('${sub.id}')" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                                <div id="prev-elec-${sub.id}" class="text-xs text-gold-200/90 font-semibold">أدخل القراءة الجديدة لحساب الاستهلاك</div>
+                            </div>
+                        `;
+                    } else {
+                        elecHtml = `
+                            <div class="bg-gold-500/10 rounded-xl p-3.5 border border-gold-500/25 flex items-center justify-between text-xs">
+                                <span class="font-bold text-gold-300 flex items-center gap-1"><i data-lucide="plug" class="w-3.5 h-3.5"></i> كهرباء (${sub.elecAmps} أمبير ثابت)</span>
+                                <span class="font-bold text-stone-100">${formatMoney(sub.elecAmps * state.settings.priceAmp)}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                let waterHtml = '';
+                if (sub.waterEnabled) {
+                    if (sub.waterType === 'meter') {
+                        waterHtml = `
+                            <div class="bg-cyan-500/10 rounded-xl p-3.5 border border-cyan-500/25 space-y-2">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-cyan-300 flex items-center gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5"></i> مياه (عداد)</span>
+                                    <span class="text-stone-300">السابقة المثبتة: <strong class="text-cyan-200">${sub.waterReading}</strong></span>
+                                </div>
+                                <input type="number" id="read-water-${sub.id}" min="${sub.waterReading}" placeholder="أدخل القراءة الجديدة" oninput="calcPreview('${sub.id}')" class="luxury-input w-full px-3 py-2 rounded-lg text-sm">
+                                <div id="prev-water-${sub.id}" class="text-xs text-cyan-200/90 font-semibold">أدخل القراءة الجديدة لحساب الاستهلاك</div>
+                            </div>
+                        `;
+                    } else {
+                        waterHtml = `
+                            <div class="bg-cyan-500/10 rounded-xl p-3.5 border border-cyan-500/25 flex items-center justify-between text-xs">
+                                <span class="font-bold text-cyan-300 flex items-center gap-1"><i data-lucide="waves" class="w-3.5 h-3.5"></i> مياه (اشتراك ثابت)</span>
+                                <span class="font-bold text-stone-100">${formatMoney(state.settings.priceWaterFixed)}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <div class="luxury-card rounded-2xl p-5 space-y-3.5">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <button onclick="openCustomerProfile('${sub.id}')" class="font-bold text-stone-100 hover:text-gold-300 hover:underline">${sub.name}</button>
+                                <p class="text-xs text-stone-400 mt-0.5">${sub.phone} • استحقاق يوم ${sub.dueDay}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-obsidian-800 border border-gold-500/30 text-gold-300 text-xs font-bold">دورة ${month}</span>
+                        </div>
+                        ${elecHtml}
+                        ${waterHtml}
+                        <div class="pt-3 flex items-center justify-between border-t border-gold-500/15">
+                            <span id="total-preview-${sub.id}" class="text-sm font-black gold-text-gradient"></span>
+                            <button onclick="lockAndCreateInvoice('${sub.id}', '${month}')" class="gold-btn flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs">
+                                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                تثبيت وإقفال القراءة
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            state.subscribers.forEach(s => calcPreview(s.id));
+            lucide.createIcons();
+        }
+
+        function calcPreview(subId) {
+            const sub = state.subscribers.find(s => s.id === subId);
+            if (!sub) return;
+            const totalEl = document.getElementById(`total-preview-${subId}`);
+            if (!totalEl) return;
+
+            let total = 0;
+            if (sub.elecEnabled) {
+                if (sub.elecType === 'meter') {
+                    const inp = document.getElementById(`read-elec-${subId}`);
+                    const prevEl = document.getElementById(`prev-elec-${subId}`);
+                    const val = Number(inp?.value);
+                    if (inp && inp.value !== '' && val >= sub.elecReading) {
+                        const diff = val - sub.elecReading;
+                        const cost = diff * state.settings.priceKwh;
+                        total += cost;
+                        prevEl.textContent = `الاستهلاك الفعلي: ${diff} كيلو × ${state.settings.priceKwh} = ${formatMoney(cost)}`;
+                    } else if (prevEl) {
+                        prevEl.textContent = inp?.value ? 'تنبيه: القراءة الجديدة يجب أن تكون أكبر أو تساوي السابقة' : 'أدخل القراءة الجديدة لحساب الاستهلاك';
+                    }
+                } else {
+                    total += sub.elecAmps * state.settings.priceAmp;
+                }
+            }
+
+            if (sub.waterEnabled) {
+                if (sub.waterType === 'meter') {
+                    const inp = document.getElementById(`read-water-${subId}`);
+                    const prevEl
